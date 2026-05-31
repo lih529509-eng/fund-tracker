@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>定投日记 · 我的理财成长记录</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0f13;
+    --surface: #16181f;
+    --surface2: #1e2029;
+    --border: #2a2d3a;
+    --accent: #c8f56a;
+    --accent2: #4ade80;
+    --red: #ff6b6b;
+    --text: #e8eaf0;
+    --text2: #8b90a0;
+    --text3: #555a6b;
+    --radius: 16px;
+    --font-serif: 'Noto Serif SC', serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-serif);
+    min-height: 100vh;
+    padding: 0 0 80px;
+  }
+
+  /* Header */
+  .header {
+    padding: 28px 20px 20px;
+    background: linear-gradient(180deg, #13141a 0%, transparent 100%);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .logo {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  .logo span {
+    color: var(--accent);
+  }
+
+  .date-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text2);
+    background: var(--surface2);
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+  }
+
+  /* Stats bar */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+
+  .stat-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    text-align: center;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    color: var(--text3);
+    margin-bottom: 4px;
+    font-family: var(--font-mono);
+  }
+
+  .stat-value {
+    font-size: 15px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+  }
+
+  .stat-value.up { color: var(--accent2); }
+  .stat-value.down { color: var(--red); }
+  .stat-value.neutral { color: var(--text); }
+
+  /* Nav tabs */
+  .nav {
+    display: flex;
+    gap: 6px;
+    padding: 16px 20px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav::-webkit-scrollbar { display: none; }
+
+  .nav-btn {
+    flex-shrink: 0;
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text2);
+    font-family: var(--font-serif);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .nav-btn.active {
+    background: var(--accent);
+    color: #0e0f13;
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* Content */
+  .content {
+    padding: 20px;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+
+  .card-title {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 14px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  /* Form elements */
+  .form-group {
+    margin-bottom: 14px;
+  }
+
+  .form-label {
+    font-size: 12px;
+    color: var(--text2);
+    margin-bottom: 6px;
+    display: block;
+    font-family: var(--font-mono);
+  }
+
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: var(--font-serif);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .form-textarea {
+    resize: none;
+    height: 80px;
+    line-height: 1.6;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: var(--accent);
+    color: #0e0f13;
+    border: none;
+    border-radius: 12px;
+    font-family: var(--font-serif);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    margin-top: 4px;
+  }
+
+  .btn-primary:active { opacity: 0.8; }
+
+  /* Emotion selector */
+  .emotion-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .emotion-btn {
+    padding: 10px 6px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface2);
+    color: var(--text2);
+    font-size: 11px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--font-serif);
+  }
+
+  .emotion-btn .emoji { font-size: 18px; display: block; margin-bottom: 4px; }
+
+  .emotion-btn.selected {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(200, 245, 106, 0.08);
+  }
+
+  /* Records list */
+  .record-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .record-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+  }
+
+  .record-item.up::before { background: var(--accent2); }
+  .record-item.down::before { background: var(--red); }
+  .record-item.invest::before { background: var(--accent); }
+
+  .record-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 6px;
+  }
+
+  .record-date {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  .record-amount {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .record-amount.up { color: var(--accent2); }
+  .record-amount.down { color: var(--red); }
+  .record-amount.invest { color: var(--accent); }
+
+  .record-note {
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.5;
+  }
+
+  .record-tags {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text3);
+    font-family: var(--font-mono);
+  }
+
+  /* Weekly review */
+  .review-card {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+
+  .review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .review-week {
+    font-size: 13px;
+    color: var(--text2);
+    font-family: var(--font-mono);
+  }
+
+  .review-score {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .review-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .review-stat {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .review-stat-label {
+    font-size: 10px;
+    color: var(--text3);
+    font-family: var(--font-mono);
+    margin-bottom: 4px;
+  }
+
+  .review-stat-val {
+    font-size: 16px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+  }
+
+  .review-summary {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.8;
+    white-space: pre-line;
+  }
+
+  .gen-btn {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    border: 1px dashed var(--accent);
+    color: var(--accent);
+    border-radius: 12px;
+    font-family: var(--font-serif);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 14px;
+  }
+
+  .gen-btn:active { background: rgba(200,245,106,0.05); }
+
+  /* Chart area */
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 14px;
+  }
+
+  .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .chart-title {
+    font-size: 13px;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .chart-title::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 14px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  .chart-toggle {
+    display: flex;
+    gap: 4px;
+  }
+
+  .chart-toggle-btn {
+    padding: 4px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text3);
+    font-size: 11px;
+    font-family: var(--font-mono);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .chart-toggle-btn.active {
+    background: var(--surface2);
+    color: var(--text);
+    border-color: var(--accent);
+  }
+
+  .chart-wrap {
+    position: relative;
+    height: 160px;
+    width: 100%;
+  }
+
+  .chart-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .chart-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 160px;
+    color: var(--text3);
+    font-size: 12px;
+    font-family: var(--font-mono);
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .chart-legend {
+    display: flex;
+    gap: 14px;
+    margin-top: 12px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--text3);
+    font-family: var(--font-mono);
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .chart-tooltip {
+    position: absolute;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text);
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 10;
+    display: none;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text3);
+    font-size: 13px;
+    line-height: 2;
+  }
+
+  .empty-icon { font-size: 36px; margin-bottom: 10px; }
+
+  /* Loading */
+  .loading {
+    text-align: center;
+    padding: 20px;
+    color: var(--text3);
+    font-size: 12px;
+    font-family: var(--font-mono);
+  }
+
+  .dots::after {
+    content: '...';
+    animation: dots 1.2s steps(4) infinite;
+  }
+
+  @keyframes dots {
+    0%, 20% { content: ''; }
+    40% { content: '.'; }
+    60% { content: '..'; }
+    80%, 100% { content: '...'; }
+  }
+
+  /* Delete btn */
+  .delete-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: none;
+    border: none;
+    color: var(--text3);
+    font-size: 14px;
+    cursor: pointer;
+    padding: 4px;
+    line-height: 1;
+  }
+
+  .delete-btn:active { color: var(--red); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  select option { background: var(--surface2); }
+
+  .section-subtitle {
+    font-size: 12px;
+    color: var(--text3);
+    margin-bottom: 14px;
+    font-family: var(--font-mono);
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo">定投日记<span>·</span></div>
+    <div class="date-badge" id="today-date">--</div>
+  </div>
+  <div class="stats-bar">
+    <div class="stat-item">
+      <div class="stat-label">今日盈亏</div>
+      <div class="stat-value" id="stat-today">--</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">累计收益</div>
+      <div class="stat-value up" id="stat-total">--</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-label">收益率</div>
+      <div class="stat-value up" id="stat-rate">--</div>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="switchTab('daily')">📅 每日记录</button>
+  <button class="nav-btn" onclick="switchTab('invest')">💰 定投记录</button>
+  <button class="nav-btn" onclick="switchTab('emotion')">🧠 情绪日记</button>
+  <button class="nav-btn" onclick="switchTab('weekly')">📊 周度复盘</button>
+</div>
+
+<div class="content">
+
+  <!-- 每日收益记录 -->
+  <div class="section active" id="section-daily">
+
+    <!-- 走势图 -->
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">收益走势</div>
+        <div class="chart-toggle">
+          <button class="chart-toggle-btn active" onclick="switchChart('pnl', this)">日盈亏</button>
+          <button class="chart-toggle-btn" onclick="switchChart('rate', this)">收益率</button>
+          <button class="chart-toggle-btn" onclick="switchChart('total', this)">累计</button>
+        </div>
+      </div>
+      <div class="chart-wrap" id="chart-wrap">
+        <div class="chart-empty" id="chart-empty">
+          <span style="font-size:24px">📈</span>
+          记录几天数据后<br>走势图自动生成
+        </div>
+        <svg class="chart-svg" id="chart-svg" style="display:none"></svg>
+        <div class="chart-tooltip" id="chart-tooltip"></div>
+      </div>
+      <div class="chart-legend" id="chart-legend" style="display:none">
+        <div class="legend-item">
+          <div class="legend-dot" style="background:var(--accent)"></div>
+          <span id="legend-label">日盈亏（元）</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">记录今天</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">日期</label>
+          <input type="date" class="form-input" id="daily-date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">今日盈亏（元）</label>
+          <input type="number" class="form-input" id="daily-pnl" placeholder="-42.14">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">累计收益（元）</label>
+          <input type="number" class="form-input" id="daily-total" placeholder="2168.69">
+        </div>
+        <div class="form-group">
+          <label class="form-label">收益率（%）</label>
+          <input type="number" class="form-input" id="daily-rate" placeholder="12.22" step="0.01">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">今日操作</label>
+        <select class="form-select" id="daily-action">
+          <option value="无操作">✋ 无操作，坚持计划</option>
+          <option value="定投买入">📥 定投买入</option>
+          <option value="临时加仓">⚡ 临时加仓</option>
+          <option value="部分卖出">📤 部分卖出</option>
+          <option value="其他">📝 其他</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">今天市场感受 / 一句话备注</label>
+        <textarea class="form-textarea" id="daily-note" placeholder="科技板块回调，坚持拿住，逻辑没变就不动..."></textarea>
+      </div>
+      <button class="btn-primary" onclick="saveDailyRecord()">保存今日记录</button>
+    </div>
+
+    <div id="daily-list">
+      <div class="empty">
+        <div class="empty-icon">📅</div>
+        还没有收益记录<br>从今天开始记第一笔吧
+      </div>
+    </div>
+  </div>
+
+  <!-- 定投记录 -->
+  <div class="section" id="section-invest">
+    <div class="card">
+      <div class="card-title">新增定投</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">定投日期</label>
+          <input type="date" class="form-input" id="invest-date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">金额（元）</label>
+          <input type="number" class="form-input" id="invest-amount" placeholder="500">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">定投类型</label>
+        <select class="form-select" id="invest-type">
+          <option value="计划定投">📅 按计划定投</option>
+          <option value="临时加仓">⚡ 市场回调临时加仓</option>
+          <option value="首次买入">🌱 首次买入</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">备注（可选）</label>
+        <input type="text" class="form-input" id="invest-note" placeholder="本月第一笔定投，市场平稳...">
+      </div>
+      <button class="btn-primary" onclick="saveInvestRecord()">记录这笔定投</button>
+    </div>
+
+    <div id="invest-stats" style="display:none;">
+      <div class="card">
+        <div class="card-title">定投统计</div>
+        <div class="form-row">
+          <div class="review-stat" style="background:var(--surface2);border-radius:10px;padding:12px;text-align:center;">
+            <div class="review-stat-label">累计定投次数</div>
+            <div class="review-stat-val" id="invest-count" style="color:var(--accent);">0</div>
+          </div>
+          <div class="review-stat" style="background:var(--surface2);border-radius:10px;padding:12px;text-align:center;">
+            <div class="review-stat-label">累计投入金额</div>
+            <div class="review-stat-val" id="invest-sum" style="color:var(--accent);">¥0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="invest-list">
+      <div class="empty">
+        <div class="empty-icon">💰</div>
+        还没有定投记录<br>记录每一笔定投，见证积累的力量
+      </div>
+    </div>
+  </div>
+
+  <!-- 情绪日记 -->
+  <div class="section" id="section-emotion">
+    <div class="card">
+      <div class="card-title">今日情绪</div>
+      <div class="form-group">
+        <label class="form-label">当下心态</label>
+        <div class="emotion-grid" id="emotion-grid">
+          <div class="emotion-btn" onclick="selectEmotion(this, '平稳克制')">
+            <span class="emoji">😌</span>平稳克制
+          </div>
+          <div class="emotion-btn" onclick="selectEmotion(this, '有点担心')">
+            <span class="emoji">😟</span>有点担心
+          </div>
+          <div class="emotion-btn" onclick="selectEmotion(this, '意外惊喜')">
+            <span class="emoji">😮</span>意外惊喜
+          </div>
+          <div class="emotion-btn" onclick="selectEmotion(this, '坚定持有')">
+            <span class="emoji">💪</span>坚定持有
+          </div>
+          <div class="emotion-btn" onclick="selectEmotion(this, '想加仓')">
+            <span class="emoji">🤔</span>想加仓
+          </div>
+          <div class="emotion-btn" onclick="selectEmotion(this, '想减仓')">
+            <span class="emoji">😬</span>想减仓
+          </div>
+          <div class="emotion-btn" onclick="selectEmotion(this, '很开心')">
+            <span class="emoji">😄</span>很开心
+          </div>
+          <div class="emotion-btn" onclick="selectEmotion(this, '焦虑')">
+            <span class="emoji">😰</span>焦虑
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">有没有冲动想操作？</label>
+        <select class="form-select" id="impulse-select">
+          <option value="没有，完全按计划">✅ 没有，完全按计划</option>
+          <option value="有冲动但忍住了">⚠️ 有冲动，但忍住了</option>
+          <option value="有冲动并且操作了">❌ 有冲动，并且操作了</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">今天的思考 / 反思</label>
+        <textarea class="form-textarea" id="emotion-note" placeholder="看到板块下跌，第一反应想卖，但想了想逻辑没变，就坐住了..."></textarea>
+      </div>
+      <button class="btn-primary" onclick="saveEmotionRecord()">记录今日情绪</button>
+    </div>
+
+    <div id="emotion-list">
+      <div class="empty">
+        <div class="empty-icon">🧠</div>
+        情绪记录空空如也<br>投资中最难管理的就是自己的心态
+      </div>
+    </div>
+  </div>
+
+  <!-- 周度复盘 -->
+  <div class="section" id="section-weekly">
+    <div class="section-subtitle">基于本周记录，一键生成复盘总结</div>
+
+    <button class="gen-btn" onclick="generateWeeklyReview()">
+      ✨ AI 生成本周复盘
+    </button>
+
+    <div id="weekly-loading" style="display:none;">
+      <div class="loading">正在分析本周数据<span class="dots"></span></div>
+    </div>
+
+    <div id="weekly-content"></div>
+
+    <div class="card">
+      <div class="card-title">手动写本周复盘</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">本周盈亏（元）</label>
+          <input type="number" class="form-input" id="weekly-pnl" placeholder="+328">
+        </div>
+        <div class="form-group">
+          <label class="form-label">克制打分（1-10）</label>
+          <input type="number" class="form-input" id="weekly-score" min="1" max="10" placeholder="8">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">做对的事</label>
+        <textarea class="form-textarea" id="weekly-good" placeholder="没有冲动操作，板块回调时坚持持有..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">需要改进的</label>
+        <textarea class="form-textarea" id="weekly-improve" placeholder="情绪容易受单日涨跌影响，下周要更淡定..."></textarea>
+      </div>
+      <button class="btn-primary" onclick="saveWeeklyRecord()">保存本周复盘</button>
+    </div>
+
+    <div id="weekly-list"></div>
+  </div>
+
+</div>
+
+<script>
+// State
+let selectedEmotion = '';
+let data = {
+  daily: [],
+  invest: [],
+  emotion: [],
+  weekly: []
+};
+
+// Load from localStorage
+function loadData() {
+  try {
+    const saved = localStorage.getItem('fundtracker_data');
+    if (saved) data = JSON.parse(saved);
+  } catch(e) {}
+  updateStats();
+  renderAll();
+}
+
+function saveData() {
+  try {
+    localStorage.setItem('fundtracker_data', JSON.stringify(data));
+  } catch(e) {}
+}
+
+// Init
+document.getElementById('today-date').textContent = new Date().toLocaleDateString('zh-CN', {month:'short', day:'numeric', weekday:'short'});
+document.getElementById('daily-date').value = new Date().toISOString().split('T')[0];
+document.getElementById('invest-date').value = new Date().toISOString().split('T')[0];
+
+// Tab switching
+function switchTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('section-' + tab).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// Emotion selection
+function selectEmotion(el, val) {
+  document.querySelectorAll('.emotion-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedEmotion = val;
+}
+
+// Update header stats
+function updateStats() {
+  const last = data.daily[data.daily.length - 1];
+  if (last) {
+    const pnl = parseFloat(last.pnl);
+    const el = document.getElementById('stat-today');
+    el.textContent = (pnl >= 0 ? '+' : '') + pnl.toFixed(2);
+    el.className = 'stat-value ' + (pnl >= 0 ? 'up' : 'down');
+    document.getElementById('stat-total').textContent = '+' + parseFloat(last.total).toFixed(2);
+    document.getElementById('stat-rate').textContent = '+' + parseFloat(last.rate).toFixed(2) + '%';
+  }
+}
+
+// Save daily record
+function saveDailyRecord() {
+  const date = document.getElementById('daily-date').value;
+  const pnl = document.getElementById('daily-pnl').value;
+  const total = document.getElementById('daily-total').value;
+  const rate = document.getElementById('daily-rate').value;
+  const action = document.getElementById('daily-action').value;
+  const note = document.getElementById('daily-note').value;
+
+  if (!date || !pnl) {
+    alert('请填写日期和今日盈亏');
+    return;
+  }
+
+  data.daily.unshift({ date, pnl, total, rate, action, note, id: Date.now() });
+  saveData();
+  updateStats();
+  renderDailyList();
+  renderChart();
+
+  document.getElementById('daily-pnl').value = '';
+  document.getElementById('daily-total').value = '';
+  document.getElementById('daily-rate').value = '';
+  document.getElementById('daily-note').value = '';
+  document.getElementById('daily-action').value = '无操作';
+
+  showToast('✅ 今日记录已保存');
+}
+
+// Save invest record
+function saveInvestRecord() {
+  const date = document.getElementById('invest-date').value;
+  const amount = document.getElementById('invest-amount').value;
+  const type = document.getElementById('invest-type').value;
+  const note = document.getElementById('invest-note').value;
+
+  if (!date || !amount) {
+    alert('请填写日期和金额');
+    return;
+  }
+
+  data.invest.unshift({ date, amount, type, note, id: Date.now() });
+  saveData();
+  renderInvestList();
+
+  document.getElementById('invest-amount').value = '';
+  document.getElementById('invest-note').value = '';
+
+  showToast('✅ 定投记录已保存');
+}
+
+// Save emotion record
+function saveEmotionRecord() {
+  const date = new Date().toISOString().split('T')[0];
+  const emotion = selectedEmotion || '平稳克制';
+  const impulse = document.getElementById('impulse-select').value;
+  const note = document.getElementById('emotion-note').value;
+
+  data.emotion.unshift({ date, emotion, impulse, note, id: Date.now() });
+  saveData();
+  renderEmotionList();
+
+  document.getElementById('emotion-note').value = '';
+  document.querySelectorAll('.emotion-btn').forEach(b => b.classList.remove('selected'));
+  selectedEmotion = '';
+
+  showToast('🧠 情绪记录已保存');
+}
+
+// Save weekly record
+function saveWeeklyRecord() {
+  const pnl = document.getElementById('weekly-pnl').value;
+  const score = document.getElementById('weekly-score').value;
+  const good = document.getElementById('weekly-good').value;
+  const improve = document.getElementById('weekly-improve').value;
+
+  const now = new Date();
+  const weekNum = getWeekNumber(now);
+
+  data.weekly.unshift({
+    week: `第${weekNum}周`,
+    date: now.toISOString().split('T')[0],
+    pnl, score, good, improve,
+    id: Date.now()
+  });
+  saveData();
+  renderWeeklyList();
+
+  document.getElementById('weekly-pnl').value = '';
+  document.getElementById('weekly-score').value = '';
+  document.getElementById('weekly-good').value = '';
+  document.getElementById('weekly-improve').value = '';
+
+  showToast('📊 周度复盘已保存');
+}
+
+// AI Weekly Review Generation
+async function generateWeeklyReview() {
+  const loading = document.getElementById('weekly-loading');
+  const content = document.getElementById('weekly-content');
+
+  loading.style.display = 'block';
+  content.innerHTML = '';
+
+  // Gather this week's data
+  const weekDailyData = data.daily.slice(0, 5);
+  const weekEmotionData = data.emotion.slice(0, 5);
+  const weekInvestData = data.invest.slice(0, 3);
+
+  if (weekDailyData.length === 0) {
+    loading.style.display = 'none';
+    content.innerHTML = '<div class="empty"><div class="empty-icon">📊</div>先记录几天收益数据<br>再来生成复盘吧</div>';
+    return;
+  }
+
+  const totalPnl = weekDailyData.reduce((sum, d) => sum + parseFloat(d.pnl || 0), 0);
+  const upDays = weekDailyData.filter(d => parseFloat(d.pnl) >= 0).length;
+  const downDays = weekDailyData.length - upDays;
+  const latestRate = weekDailyData[0]?.rate || '未知';
+  const emotions = weekEmotionData.map(e => e.emotion).join('、');
+  const notes = weekDailyData.map(d => d.note).filter(Boolean).join('；');
+
+  const prompt = `你是一个帮助大学生写基金实盘复盘的助手。请根据以下数据，生成一段简短的周度复盘总结（200字以内），风格要真实、克制、有成长感，像一个05后大学生写的，不装不炫，不预测市场，不推荐买卖。
+
+本周数据：
+- 记录天数：${weekDailyData.length}天
+- 本周总盈亏：${totalPnl >= 0 ? '+' : ''}${totalPnl.toFixed(2)}元
+- 上涨天数：${upDays}天，下跌天数：${downDays}天
+- 最新收益率：+${latestRate}%
+- 本周情绪记录：${emotions || '平稳'}
+- 备注摘要：${notes || '按计划执行'}
+- 定投次数：${weekInvestData.length}次
+
+请输出格式：
+【本周一句话总结】
+...
+
+【做对的事】
+...
+
+【还需改进】
+...
+
+【下周方向】
+...（不是预测，是学习方向）
+
+最后加：仅记录个人学习过程，不构成任何投资建议。`;
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const result = await response.json();
+    const text = result.content?.[0]?.text || '生成失败，请稍后重试';
+
+    loading.style.display = 'none';
+    content.innerHTML = `
+      <div class="review-card">
+        <div class="review-header">
+          <span class="review-week">AI 生成复盘 · ${new Date().toLocaleDateString('zh-CN', {month:'short', day:'numeric'})}</span>
+          <span class="review-score">${totalPnl >= 0 ? '+' : ''}${totalPnl.toFixed(0)}元</span>
+        </div>
+        <div class="review-stats">
+          <div class="review-stat">
+            <div class="review-stat-label">上涨天</div>
+            <div class="review-stat-val" style="color:var(--accent2)">${upDays}天</div>
+          </div>
+          <div class="review-stat">
+            <div class="review-stat-label">下跌天</div>
+            <div class="review-stat-val" style="color:var(--red)">${downDays}天</div>
+          </div>
+        </div>
+        <div class="review-summary">${text}</div>
+      </div>`;
+  } catch(e) {
+    loading.style.display = 'none';
+    content.innerHTML = '<div class="empty"><div class="empty-icon">⚠️</div>生成失败<br>请检查网络后重试</div>';
+  }
+}
+
+// Render functions
+function renderDailyList() {
+  const el = document.getElementById('daily-list');
+  if (data.daily.length === 0) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">📅</div>还没有收益记录<br>从今天开始记第一笔吧</div>';
+    return;
+  }
+  el.innerHTML = data.daily.map(d => {
+    const pnl = parseFloat(d.pnl);
+    const cls = pnl >= 0 ? 'up' : 'down';
+    return `<div class="record-item ${cls}">
+      <button class="delete-btn" onclick="deleteRecord('daily', ${d.id})">×</button>
+      <div class="record-top">
+        <span class="record-date">${d.date}</span>
+        <span class="record-amount ${cls}">${pnl >= 0 ? '+' : ''}${pnl.toFixed(2)}</span>
+      </div>
+      <div class="record-note">${d.note || '无备注'}</div>
+      <div class="record-tags">
+        <span class="tag">${d.action}</span>
+        ${d.rate ? `<span class="tag">收益率 +${d.rate}%</span>` : ''}
+        ${d.total ? `<span class="tag">累计 +${parseFloat(d.total).toFixed(2)}</span>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderInvestList() {
+  const el = document.getElementById('invest-list');
+  const statsEl = document.getElementById('invest-stats');
+
+  if (data.invest.length === 0) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">💰</div>还没有定投记录<br>记录每一笔定投，见证积累的力量</div>';
+    statsEl.style.display = 'none';
+    return;
+  }
+
+  const total = data.invest.reduce((s, d) => s + parseFloat(d.amount || 0), 0);
+  document.getElementById('invest-count').textContent = data.invest.length + '次';
+  document.getElementById('invest-sum').textContent = '¥' + total.toFixed(0);
+  statsEl.style.display = 'block';
+
+  el.innerHTML = data.invest.map(d => `
+    <div class="record-item invest">
+      <button class="delete-btn" onclick="deleteRecord('invest', ${d.id})">×</button>
+      <div class="record-top">
+        <span class="record-date">${d.date}</span>
+        <span class="record-amount invest">+¥${parseFloat(d.amount).toFixed(2)}</span>
+      </div>
+      <div class="record-note">${d.note || '按计划定投'}</div>
+      <div class="record-tags">
+        <span class="tag">${d.type}</span>
+      </div>
+    </div>`).join('');
+}
+
+function renderEmotionList() {
+  const el = document.getElementById('emotion-list');
+  if (data.emotion.length === 0) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">🧠</div>情绪记录空空如也<br>投资中最难管理的就是自己的心态</div>';
+    return;
+  }
+  const emojiMap = {'平稳克制':'😌','有点担心':'😟','意外惊喜':'😮','坚定持有':'💪','想加仓':'🤔','想减仓':'😬','很开心':'😄','焦虑':'😰'};
+  el.innerHTML = data.emotion.map(d => `
+    <div class="record-item up">
+      <button class="delete-btn" onclick="deleteRecord('emotion', ${d.id})">×</button>
+      <div class="record-top">
+        <span class="record-date">${d.date}</span>
+        <span style="font-size:20px">${emojiMap[d.emotion] || '😌'}</span>
+      </div>
+      <div class="record-note">${d.note || '无记录'}</div>
+      <div class="record-tags">
+        <span class="tag">${d.emotion}</span>
+        <span class="tag">${d.impulse}</span>
+      </div>
+    </div>`).join('');
+}
+
+function renderWeeklyList() {
+  const el = document.getElementById('weekly-list');
+  if (data.weekly.length === 0) { el.innerHTML = ''; return; }
+  el.innerHTML = data.weekly.map(w => `
+    <div class="review-card">
+      <div class="review-header">
+        <span class="review-week">${w.week} · ${w.date}</span>
+        <span class="review-score" style="font-size:16px">⭐ ${w.score || '-'}/10</span>
+      </div>
+      <div class="review-summary">✅ 做对的事：${w.good || '-'}\n\n📝 需要改进：${w.improve || '-'}</div>
+    </div>`).join('');
+}
+
+function renderAll() {
+  renderDailyList();
+  renderInvestList();
+  renderEmotionList();
+  renderWeeklyList();
+  renderChart();
+}
+
+function deleteRecord(type, id) {
+  data[type] = data[type].filter(d => d.id !== id);
+  saveData();
+  updateStats();
+  renderAll();
+}
+
+function getWeekNumber(d) {
+  const start = new Date(d.getFullYear(), 0, 1);
+  return Math.ceil(((d - start) / 86400000 + start.getDay() + 1) / 7);
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.textContent = msg;
+  t.style.cssText = `position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:var(--accent);color:#0e0f13;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:700;z-index:999;font-family:var(--font-serif);pointer-events:none;`;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2000);
+}
+
+// ── Chart ──────────────────────────────────────────────
+let currentChartMode = 'pnl';
+
+function switchChart(mode, btn) {
+  currentChartMode = mode;
+  document.querySelectorAll('.chart-toggle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const labels = { pnl: '日盈亏（元）', rate: '收益率（%）', total: '累计收益（元）' };
+  document.getElementById('legend-label').textContent = labels[mode];
+  renderChart();
+}
+
+function renderChart() {
+  const svg = document.getElementById('chart-svg');
+  const empty = document.getElementById('chart-empty');
+  const legend = document.getElementById('chart-legend');
+  const tooltip = document.getElementById('chart-tooltip');
+
+  // Need at least 2 points
+  const sorted = [...data.daily].sort((a, b) => a.date.localeCompare(b.date));
+  if (sorted.length < 2) {
+    svg.style.display = 'none';
+    empty.style.display = 'flex';
+    legend.style.display = 'none';
+    return;
+  }
+
+  svg.style.display = 'block';
+  empty.style.display = 'none';
+  legend.style.display = 'flex';
+
+  const W = svg.parentElement.offsetWidth || 320;
+  const H = 160;
+  const PAD = { top: 16, right: 16, bottom: 28, left: 44 };
+  const innerW = W - PAD.left - PAD.right;
+  const innerH = H - PAD.top - PAD.bottom;
+
+  // Extract values
+  const rawVals = sorted.map(d => {
+    if (currentChartMode === 'pnl') return parseFloat(d.pnl) || 0;
+    if (currentChartMode === 'rate') return parseFloat(d.rate) || 0;
+    return parseFloat(d.total) || 0;
+  });
+
+  const minV = Math.min(...rawVals);
+  const maxV = Math.max(...rawVals);
+  const range = maxV - minV || 1;
+  const padV = range * 0.15;
+  const lo = minV - padV;
+  const hi = maxV + padV;
+
+  const xScale = (i) => PAD.left + (i / (sorted.length - 1)) * innerW;
+  const yScale = (v) => PAD.top + innerH - ((v - lo) / (hi - lo)) * innerH;
+
+  // Zero line y
+  const zeroY = yScale(0);
+
+  // Build path
+  const pts = sorted.map((d, i) => [xScale(i), yScale(rawVals[i])]);
+  const linePath = pts.map((p, i) => (i === 0 ? `M${p[0]},${p[1]}` : `L${p[0]},${p[1]}`)).join(' ');
+
+  // Area path (fill to zero line or bottom)
+  const baseY = Math.min(zeroY, PAD.top + innerH);
+  const areaPath = `${linePath} L${pts[pts.length-1][0]},${baseY} L${pts[0][0]},${baseY} Z`;
+
+  // Y axis ticks
+  const tickCount = 4;
+  const ticks = Array.from({length: tickCount}, (_, i) => lo + (hi - lo) * i / (tickCount - 1));
+
+  // X axis labels (show max 5)
+  const step = Math.max(1, Math.floor(sorted.length / 5));
+  const xLabels = sorted.filter((_, i) => i % step === 0 || i === sorted.length - 1);
+
+  // Determine line color
+  const lastVal = rawVals[rawVals.length - 1];
+  const lineColor = lastVal >= 0 ? '#c8f56a' : '#ff6b6b';
+  const areaColor = lastVal >= 0 ? 'rgba(200,245,106,0.08)' : 'rgba(255,107,107,0.08)';
+
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${lineColor}" stop-opacity="0.18"/>
+        <stop offset="100%" stop-color="${lineColor}" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Grid lines -->
+    ${ticks.map(t => {
+      const y = yScale(t);
+      const label = currentChartMode === 'rate' ? t.toFixed(1) + '%' : (Math.abs(t) >= 1000 ? (t/1000).toFixed(1)+'k' : t.toFixed(0));
+      return `<line x1="${PAD.left}" y1="${y}" x2="${PAD.left + innerW}" y2="${y}" stroke="#2a2d3a" stroke-width="1"/>
+              <text x="${PAD.left - 5}" y="${y + 4}" text-anchor="end" fill="#555a6b" font-size="9" font-family="JetBrains Mono,monospace">${label}</text>`;
+    }).join('')}
+
+    <!-- Zero line highlight -->
+    ${(minV < 0 && maxV > 0) ? `<line x1="${PAD.left}" y1="${zeroY}" x2="${PAD.left + innerW}" y2="${zeroY}" stroke="#3a3d4a" stroke-width="1.5" stroke-dasharray="4,3"/>` : ''}
+
+    <!-- Area fill -->
+    <path d="${areaPath}" fill="url(#areaGrad)"/>
+
+    <!-- Main line -->
+    <path d="${linePath}" fill="none" stroke="${lineColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- X axis labels -->
+    ${xLabels.map(d => {
+      const i = sorted.indexOf(d);
+      const x = xScale(i);
+      const label = d.date.slice(5);
+      return `<text x="${x}" y="${PAD.top + innerH + 18}" text-anchor="middle" fill="#555a6b" font-size="9" font-family="JetBrains Mono,monospace">${label}</text>`;
+    }).join('')}
+
+    <!-- Data points (interactive) -->
+    ${pts.map((p, i) => `
+      <circle cx="${p[0]}" cy="${p[1]}" r="10" fill="transparent"
+        onmouseenter="showChartTip(event, ${i})"
+        ontouchstart="showChartTip(event, ${i})"
+        onmouseleave="hideChartTip()"
+        ontouchend="hideChartTip()"
+        style="cursor:pointer"/>
+      <circle cx="${p[0]}" cy="${p[1]}" r="3" fill="${lineColor}" stroke="#0e0f13" stroke-width="1.5" pointer-events="none"/>
+    `).join('')}
+  `;
+
+  // Store for tooltip
+  svg._chartData = { sorted, rawVals, pts };
+}
+
+function showChartTip(e, i) {
+  const tooltip = document.getElementById('chart-tooltip');
+  const svg = document.getElementById('chart-svg');
+  if (!svg._chartData) return;
+  const { sorted, rawVals } = svg._chartData;
+  const d = sorted[i];
+  const v = rawVals[i];
+  const sign = v >= 0 ? '+' : '';
+  const unit = currentChartMode === 'rate' ? '%' : '元';
+  tooltip.innerHTML = `<span style="color:var(--text3)">${d.date}</span><br><span style="color:${v>=0?'var(--accent2)':'var(--red)'}; font-weight:700">${sign}${v.toFixed(2)}${unit}</span>`;
+  tooltip.style.display = 'block';
+
+  const rect = svg.parentElement.getBoundingClientRect();
+  const ex = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+  const ey = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+  tooltip.style.left = Math.min(ex + 8, rect.width - 110) + 'px';
+  tooltip.style.top = Math.max(ey - 50, 0) + 'px';
+}
+
+function hideChartTip() {
+  document.getElementById('chart-tooltip').style.display = 'none';
+}
+
+// Re-render chart when window resizes
+window.addEventListener('resize', () => { if (data.daily.length >= 2) renderChart(); });
+
+// ── end Chart ───────────────────────────────────────────
+
+loadData();
+</script>
+</body>
+</html>
